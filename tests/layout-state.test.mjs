@@ -426,7 +426,7 @@ test('the tracker receives both per-window settings', () => {
     root.rememberAppLayouts = true;
     root.newWindowLayoutIndex = -1;
     vm.runInNewContext(sync + '; syncLayoutTracker();', {root});
-    assert.deepEqual(calls, [['newWindowLayout', -1, '["US","DE"]'], ['tracking', true]]);
+    assert.deepEqual(calls, [['newWindowLayout', -1, 'US,DE'], ['tracking', true]]);
 });
 
 test('the tracker command passes the layout for new windows only when one is set', () => {
@@ -434,10 +434,11 @@ test('the tracker command passes the layout for new windows only when one is set
     const command = service.match(/    function trackerCommand\(\) \{[\s\S]*?\n    \}/)[0];
     // Copy into the host realm: arrays built inside the VM have a different
     // Array prototype and fail deepStrictEqual against literals.
-    const run = (layout, appKeys = "") => Array.from(vm.runInNewContext(command + '; trackerCommand();', {
-        root: {newWindowLayout: layout, rememberedAppLayoutKeys: appKeys, helperPath: '/helper'},
+    const run = (layout, appKeys = '', appLayoutsSupported = true) => Array.from(vm.runInNewContext(command + '; trackerCommand();', {
+        root: {newWindowLayout: layout, appLayoutKeys: appKeys, appLayoutsSupported, helperPath: '/helper'},
     }));
     assert.deepEqual(run(1), ['setpriv', '--pdeathsig', 'TERM', '/helper', '--new-window-layout', '1']);
     assert.deepEqual(run(-1), ['setpriv', '--pdeathsig', 'TERM', '/helper']);
-    assert.deepEqual(run(-1, '["US","DE"]'), ['setpriv', '--pdeathsig', 'TERM', '/helper', '--remember-app-layouts', '["US","DE"]']);
+    assert.deepEqual(run(-1, 'US,DE'), ['setpriv', '--pdeathsig', 'TERM', '/helper', '--app-layouts', 'US,DE']);
+    assert.deepEqual(run(-1, 'US,DE', false), ['setpriv', '--pdeathsig', 'TERM', '/helper']);
 });

@@ -14,9 +14,11 @@ Item {
     property bool trackingEnabled: false
     // layout for windows without a remembered one, -1 keeps the one in use
     property int newWindowLayout: -1
-    property string rememberedAppLayoutKeys: ""
+    // layout names for remembering the last layout per app, empty when off
+    property string appLayoutKeys: ""
     property bool supportKnown: false
     property bool supported: false
+    property bool appLayoutsSupported: false
 
     signal restoreRequested(int layout)
 
@@ -26,10 +28,10 @@ Item {
     }
 
     function setNewWindowLayout(layout, appLayoutKeys) {
-        if (root.newWindowLayout === layout && root.rememberedAppLayoutKeys === appLayoutKeys)
+        if (root.newWindowLayout === layout && root.appLayoutKeys === appLayoutKeys)
             return;
         root.newWindowLayout = layout;
-        root.rememberedAppLayoutKeys = appLayoutKeys;
+        root.appLayoutKeys = appLayoutKeys;
         // The option is a command-line argument, so restart a running helper
         // to pick it up.
         if (layoutTracker.running)
@@ -38,8 +40,9 @@ Item {
 
     function trackerCommand() {
         var command = ["setpriv", "--pdeathsig", "TERM", root.helperPath];
-        if (root.rememberedAppLayoutKeys !== "")
-            command.push("--remember-app-layouts", root.rememberedAppLayoutKeys);
+        // an older helper without the option keeps the layout in use instead
+        if (root.appLayoutKeys !== "" && root.appLayoutsSupported)
+            command.push("--app-layouts", root.appLayoutKeys);
         else if (root.newWindowLayout >= 0)
             command.push("--new-window-layout", String(root.newWindowLayout));
         return command;
@@ -59,16 +62,19 @@ Item {
 
     function updateSupport(raw) {
         let supported = false;
+        let appLayouts = false;
         try {
             const capabilities = JSON.parse(raw);
             supported = capabilities.schemaVersion === 1 && capabilities.keymap === true && capabilities.tracking
                     === true;
+            appLayouts = capabilities.appLayouts === true;
         } catch (error) {
             supported = false;
         }
         supportDeadline.stop();
         root.supportKnown = true;
         root.supported = supported;
+        root.appLayoutsSupported = supported && appLayouts;
         root.syncTracker();
     }
 
