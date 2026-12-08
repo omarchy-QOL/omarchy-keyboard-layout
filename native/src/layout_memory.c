@@ -3,7 +3,7 @@
 #include <errno.h>
 #include <stdlib.h>
 
-static struct window_layout *find_window(struct layout_memory *memory,
+static struct window_layout *find_window(const struct layout_memory *memory,
                                          uint64_t window) {
   for (size_t i = 0; i < memory->length; i++) {
     if (memory->windows[i].window == window)
@@ -98,7 +98,7 @@ int layout_memory_focus(struct layout_memory *memory, uint64_t window,
   // for new windows is set
   int inherited = memory->new_window_layout >= 0 ? memory->new_window_layout
                                                  : memory->active_layout;
-  int target = entry == NULL ? inherited : entry->layout;
+  int target = entry == NULL || entry->layout < 0 ? inherited : entry->layout;
   if (target < 0)
     target = memory->default_layout;
   if (target == memory->active_layout)
@@ -106,6 +106,17 @@ int layout_memory_focus(struct layout_memory *memory, uint64_t window,
 
   *target_layout = target;
   return 1;
+}
+
+int layout_memory_open(struct layout_memory *memory, uint64_t window) {
+  if (window == 0 || find_window(memory, window) != NULL)
+    return 0;
+  return remember_layout(memory, window, -1);
+}
+
+int layout_memory_is_new(const struct layout_memory *memory, uint64_t window) {
+  const struct window_layout *entry = find_window(memory, window);
+  return entry != NULL && entry->layout < 0;
 }
 
 void layout_memory_close(struct layout_memory *memory, uint64_t window) {
