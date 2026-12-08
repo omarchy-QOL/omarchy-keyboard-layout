@@ -100,6 +100,9 @@ node --test tests/layout-state.test.mjs tests/keyboard-viewer.test.mjs
 node tests/run-qml.mjs
 ```
 
+Please leave `native/keyboard-layoutd` out of pull requests. The bundled helper
+is rebuilt from source before merging.
+
 ## License
 
 MIT
