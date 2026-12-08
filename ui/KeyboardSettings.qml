@@ -410,14 +410,16 @@ Column {
             anchors.right: parent.right
             width: layoutDropdown.width
             // the XKB names, as custom labels are only for display
-            options: ["Current", "Last used by app"].concat(root.layoutKeys)
+            options: ["Current", "Per app"].concat(root.layoutKeys)
+            optionTips: ["New windows start with the layout you're using\n"
+                         + "now. After that, each window keeps its own.",
+                         "New windows start with the layout you last picked\n"
+                         + "in that app. This is remembered even after a restart."]
             selectedIndex: root.rememberAppLayouts ? 1 : (root.newWindowLayoutIndex >= 0 ? root.newWindowLayoutIndex + 2 : 0)
             value: newWindowDropdown.options[newWindowDropdown.selectedIndex]
-            tooltip: "The layout a newly opened window starts with.\n"
-                     + "Current keeps the layout you are using.\n"
-                     + "Last used by app remembers manual switches across sessions.\n"
-                     + "Pick a layout to always start with that instead.\n"
-                     + "A window remembers its own once you switch."
+            tooltip: "The layout a new window starts with.\n"
+                     + "Pick a layout to always start with that one.\n"
+                     + "A window keeps its own once you switch."
             foreground: root.foreground
             fontFamily: root.fontFamily
             onIndexSelected: function (index) {
