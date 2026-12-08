@@ -53,6 +53,11 @@ While per-window layouts are active, **New windows use** picks the layout for
 a window that has no remembered layout yet. **Current** keeps the layout that
 is in use, which is the default; any configured layout can be chosen instead.
 
+Choose **Last used by app** to save manual layout changes across sessions.
+New windows start with the last layout you selected in that app, or keep the
+current layout until you have made a selection there. Switching between
+existing windows restores their own layouts without updating the app preference.
+
 Settings shows Omarchy's layout switching shortcut, `Super + I` by default since
 Omarchy 4.5. Rebind it in `~/.config/hypr/bindings.lua`. Without that binding,
 Settings shows the XKB shortcut from `kb_options` instead.
