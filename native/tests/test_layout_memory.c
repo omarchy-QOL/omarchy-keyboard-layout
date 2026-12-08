@@ -90,7 +90,25 @@ static void test_new_window_layout_follows_option(void) {
   // A saved layout still wins.
   assert(layout_memory_focus(&memory, 0xc, &target) == 1);
   assert(target == 1);
+
+  layout_memory_destroy(&memory);
+}
+
+static void test_opened_windows(void) {
+  struct layout_memory memory;
+  layout_memory_init(&memory, 0);
+  assert(layout_memory_reset(&memory, 0xa, 1) == 0);
+
+  int target = -1;
+  // only a window opened while running is new, until it has a layout
+  assert(!layout_memory_is_new(&memory, 0xb));
+  assert(layout_memory_open(&memory, 0xc) == 0);
+  assert(layout_memory_is_new(&memory, 0xc));
+  layout_memory_set_new_window_layout(&memory, 2);
+  assert(layout_memory_focus(&memory, 0xc, &target) == 1);
+  assert(target == 2);
   assert(layout_memory_observe(&memory, target) == 0);
+  assert(!layout_memory_is_new(&memory, 0xc));
 
   layout_memory_destroy(&memory);
 }
@@ -114,5 +132,6 @@ int main(void) {
   test_close_and_reset_forget_saved_layouts();
   test_more_than_64_windows();
   test_new_window_layout_follows_option();
+  test_opened_windows();
   test_window_address_parser();
 }

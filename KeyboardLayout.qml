@@ -25,9 +25,9 @@ Panel {
     readonly property bool showSingleLayout: setting("showSingleLayout", false) === true
     readonly property bool keycapStyle: setting("keycapStyle", false) === true
     readonly property bool perWindowLayouts: setting("perWindowLayouts", false) === true
+    readonly property bool rememberAppLayouts: setting("newWindowLayout", "") === "last-used-by-app"
     // stored by name, so it survives reordering kb_layout; -1 keeps the
     // layout in use
-    readonly property bool rememberAppLayouts: setting("newWindowLayout", "") === "last-used-by-app"
     readonly property int newWindowLayoutIndex: root.layoutKeys.indexOf(setting("newWindowLayout", ""))
     readonly property bool trackerSupportKnown: trackerService ? trackerService.supportKnown : false
     readonly property bool trackerSupported: trackerService ? trackerService.supported : false
@@ -149,7 +149,7 @@ Panel {
     function syncLayoutTracker() {
         // not before the layouts are known, or the helper restarts at startup
         if (root.layoutKeys.length > 0 && root.trackerService && typeof root.trackerService.setNewWindowLayout === "function")
-            root.trackerService.setNewWindowLayout(root.newWindowLayoutIndex, root.rememberAppLayouts ? JSON.stringify(root.layoutKeys) : "");
+            root.trackerService.setNewWindowLayout(root.newWindowLayoutIndex, root.rememberAppLayouts ? root.layoutKeys.join(",") : "");
         if (root.trackerService && typeof root.trackerService.setTrackingEnabled === "function")
             root.trackerService.setTrackingEnabled(root.perWindowLayouts);
         if (!root.perWindowLayoutsActive) {
