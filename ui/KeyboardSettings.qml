@@ -28,6 +28,29 @@ Column {
     readonly property int compactToggleHeight: Math.round(Style.font.caption * 1.2)
     property bool customColorEditorVisible: false
     property string selectedLayoutKey: ""
+    // The current choice comes first, so opening the list does not move the
+    // cursor away from it, then its own group, then the other group.
+    readonly property var newWindowChoices: {
+        const modes = [{
+                label: "Current",
+                key: "",
+                tip: "New windows start with the layout you're using\nnow. After that, each window keeps its own."
+            }, {
+                label: "Per app",
+                key: "last-used-by-app",
+                tip: "New windows start with the layout you last picked\nin that app. This is remembered even after a restart."
+            }];
+        const layouts = root.layoutKeys.map(function (key) {
+            return {
+                label: key,
+                key: key,
+                tip: ""
+            };
+        });
+        const selected = root.rememberAppLayouts ? "last-used-by-app" : (root.layoutKeys[root.newWindowLayoutIndex] || "");
+        const groups = root.newWindowLayoutIndex >= 0 && !root.rememberAppLayouts ? layouts.concat(modes) : modes.concat(layouts);
+        return groups.filter(choice => choice.key === selected).concat(groups.filter(choice => choice.key !== selected));
+    }
 
     onLayoutKeysChanged: {
         if (!root.layoutKeys.includes(root.selectedLayoutKey))
@@ -410,12 +433,9 @@ Column {
             anchors.right: parent.right
             width: layoutDropdown.width
             // the XKB names, as custom labels are only for display
-            options: ["Current", "Per app"].concat(root.layoutKeys)
-            optionTips: ["New windows start with the layout you're using\n"
-                         + "now. After that, each window keeps its own.",
-                         "New windows start with the layout you last picked\n"
-                         + "in that app. This is remembered even after a restart."]
-            selectedIndex: root.rememberAppLayouts ? 1 : (root.newWindowLayoutIndex >= 0 ? root.newWindowLayoutIndex + 2 : 0)
+            options: root.newWindowChoices.map(choice => choice.label)
+            optionTips: root.newWindowChoices.map(choice => choice.tip)
+            selectedIndex: 0
             value: newWindowDropdown.options[newWindowDropdown.selectedIndex]
             tooltip: "The layout a new window starts with.\n"
                      + "Pick a layout to always start with that one.\n"
@@ -423,7 +443,7 @@ Column {
             foreground: root.foreground
             fontFamily: root.fontFamily
             onIndexSelected: function (index) {
-                root.newWindowLayoutRequested(index === 1 ? "last-used-by-app" : (index >= 2 ? root.layoutKeys[index - 2] : ""));
+                root.newWindowLayoutRequested(root.newWindowChoices[index].key);
             }
         }
     }
