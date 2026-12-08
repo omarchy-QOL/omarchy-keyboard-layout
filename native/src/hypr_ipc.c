@@ -209,6 +209,24 @@ int hypr_ipc_active_window(const struct hypr_ipc *ipc, uint64_t *window) {
   return result;
 }
 
+void hypr_ipc_window_class(const struct hypr_ipc *ipc, uint64_t window,
+                           char *name, size_t size) {
+  name[0] = '\0';
+  if (window == 0)
+    return;
+
+  json_object *response = request_json(ipc, "j/activewindow");
+  json_object *class = NULL;
+  uint64_t address = 0;
+  if (active_window(response, &address) == 0 && address == window &&
+      json_object_object_get_ex(response, "initialClass", &class) &&
+      json_object_is_type(class, json_type_string) &&
+      (size_t)json_object_get_string_len(class) < size)
+    memcpy(name, json_object_get_string(class),
+           (size_t)json_object_get_string_len(class) + 1);
+  json_object_put(response);
+}
+
 static int query_layout(const struct hypr_ipc *ipc, const char *device,
                         int *layout) {
   json_object *response = request_json(ipc, "j/devices");

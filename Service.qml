@@ -14,6 +14,7 @@ Item {
     property bool trackingEnabled: false
     // layout for windows without a remembered one, -1 keeps the one in use
     property int newWindowLayout: -1
+    property string rememberedAppLayoutKeys: ""
     property bool supportKnown: false
     property bool supported: false
 
@@ -24,10 +25,11 @@ Item {
         root.syncTracker();
     }
 
-    function setNewWindowLayout(layout) {
-        if (root.newWindowLayout === layout)
+    function setNewWindowLayout(layout, appLayoutKeys) {
+        if (root.newWindowLayout === layout && root.rememberedAppLayoutKeys === appLayoutKeys)
             return;
         root.newWindowLayout = layout;
+        root.rememberedAppLayoutKeys = appLayoutKeys;
         // The option is a command-line argument, so restart a running helper
         // to pick it up.
         if (layoutTracker.running)
@@ -36,7 +38,9 @@ Item {
 
     function trackerCommand() {
         var command = ["setpriv", "--pdeathsig", "TERM", root.helperPath];
-        if (root.newWindowLayout >= 0)
+        if (root.rememberedAppLayoutKeys !== "")
+            command.push("--remember-app-layouts", root.rememberedAppLayoutKeys);
+        else if (root.newWindowLayout >= 0)
             command.push("--new-window-layout", String(root.newWindowLayout));
         return command;
     }

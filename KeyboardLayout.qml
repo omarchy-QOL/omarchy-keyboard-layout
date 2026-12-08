@@ -27,6 +27,7 @@ Panel {
     readonly property bool perWindowLayouts: setting("perWindowLayouts", false) === true
     // stored by name, so it survives reordering kb_layout; -1 keeps the
     // layout in use
+    readonly property bool rememberAppLayouts: setting("newWindowLayout", "") === "last-used-by-app"
     readonly property int newWindowLayoutIndex: root.layoutKeys.indexOf(setting("newWindowLayout", ""))
     readonly property bool trackerSupportKnown: trackerService ? trackerService.supportKnown : false
     readonly property bool trackerSupported: trackerService ? trackerService.supported : false
@@ -148,7 +149,7 @@ Panel {
     function syncLayoutTracker() {
         // not before the layouts are known, or the helper restarts at startup
         if (root.layoutKeys.length > 0 && root.trackerService && typeof root.trackerService.setNewWindowLayout === "function")
-            root.trackerService.setNewWindowLayout(root.newWindowLayoutIndex);
+            root.trackerService.setNewWindowLayout(root.newWindowLayoutIndex, root.rememberAppLayouts ? JSON.stringify(root.layoutKeys) : "");
         if (root.trackerService && typeof root.trackerService.setTrackingEnabled === "function")
             root.trackerService.setTrackingEnabled(root.perWindowLayouts);
         if (!root.perWindowLayoutsActive) {
@@ -292,6 +293,9 @@ Panel {
     onPerWindowLayoutsChanged: syncLayoutTracker()
     onTrackerServiceChanged: syncLayoutTracker()
     onNewWindowLayoutIndexChanged: syncLayoutTracker()
+    onRememberAppLayoutsChanged: syncLayoutTracker()
+    onLayoutKeysChanged: if (rememberAppLayouts)
+        syncLayoutTracker()
     Component.onCompleted: refresh()
 
     Shortcuts.XkbGroupOption {
@@ -606,6 +610,7 @@ Panel {
                         keycapStyle: root.keycapStyle
                         perWindowLayoutsActive: root.perWindowLayoutsActive
                         newWindowLayoutIndex: root.newWindowLayoutIndex
+                        rememberAppLayouts: root.rememberAppLayouts
                         trackerSupportKnown: root.trackerSupportKnown
                         trackerSupported: root.trackerSupported
                         shortcutLabel: inputSwitchBinding.resolvedLabel || layoutShortcut.label

@@ -17,6 +17,7 @@ Column {
     property bool keycapStyle: false
     required property bool perWindowLayoutsActive
     required property int newWindowLayoutIndex
+    property bool rememberAppLayouts: false
     required property bool trackerSupportKnown
     required property bool trackerSupported
     required property string shortcutLabel
@@ -409,17 +410,18 @@ Column {
             anchors.right: parent.right
             width: layoutDropdown.width
             // the XKB names, as custom labels are only for display
-            options: ["Current"].concat(root.layoutKeys)
-            selectedIndex: root.newWindowLayoutIndex + 1
+            options: ["Current", "Last used by app"].concat(root.layoutKeys)
+            selectedIndex: root.rememberAppLayouts ? 1 : (root.newWindowLayoutIndex >= 0 ? root.newWindowLayoutIndex + 2 : 0)
             value: newWindowDropdown.options[newWindowDropdown.selectedIndex]
             tooltip: "The layout a newly opened window starts with.\n"
                      + "Current keeps the layout you are using.\n"
-                     + "Pick one to always start with that instead.\n"
+                     + "Last used by app remembers manual switches across sessions.\n"
+                     + "Pick a layout to always start with that instead.\n"
                      + "A window remembers its own once you switch."
             foreground: root.foreground
             fontFamily: root.fontFamily
             onIndexSelected: function (index) {
-                root.newWindowLayoutRequested(index > 0 ? root.layoutKeys[index - 1] : "");
+                root.newWindowLayoutRequested(index === 1 ? "last-used-by-app" : (index >= 2 ? root.layoutKeys[index - 2] : ""));
             }
         }
     }
