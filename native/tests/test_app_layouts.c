@@ -94,6 +94,28 @@ static void test_damaged_or_oversized_file_is_ignored(void) {
   app_layouts_destroy(&store);
 }
 
+static void test_failed_update_keeps_saved_apps(void) {
+  struct app_layouts store;
+  char path[PATH_MAX];
+  assert(app_layouts_init(&store, "US,RU") == 0);
+  assert(app_layouts_set(&store, "kitty", 1) == 0);
+
+  // nobody can create folders in /proc, so this save fails
+  memcpy(path, store.path, sizeof(path));
+  snprintf(store.path, sizeof(store.path), "/proc/klp-test/apps/file.json");
+  assert(app_layouts_set(&store, "kitty", 0) == -1);
+  assert(app_layouts_get(&store, "kitty") == 1);
+  memcpy(store.path, path, sizeof(path));
+  assert(app_layouts_set(&store, "foot", 0) == 0);
+  assert(app_layouts_set(&store, "kitty", 0) == 0);
+  app_layouts_destroy(&store);
+
+  assert(app_layouts_init(&store, "US,RU") == 0);
+  assert(app_layouts_get(&store, "foot") == 0);
+  assert(app_layouts_get(&store, "kitty") == 0);
+  app_layouts_destroy(&store);
+}
+
 int main(void) {
   assert(mkdtemp(root_dir) != NULL);
   // keep XDG_STATE_HOME absent so save() has to create the parent folder too
@@ -104,6 +126,7 @@ int main(void) {
   test_invalid_input_is_rejected();
   test_oldest_app_is_dropped();
   test_damaged_or_oversized_file_is_ignored();
+  test_failed_update_keeps_saved_apps();
 
   remove_state();
   rmdir(root_dir);

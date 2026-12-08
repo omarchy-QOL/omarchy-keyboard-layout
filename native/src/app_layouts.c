@@ -110,6 +110,10 @@ int app_layouts_set(struct app_layouts *store, const char *app, int layout) {
   if (app_layouts_get(store, app) == layout)
     return 0;
 
+  // keep the saved apps as they were if this change cannot be written
+  json_object *previous = NULL;
+  if (json_object_deep_copy(store->apps, &previous, NULL) != 0)
+    return -1;
   // re-adding keeps the apps in order of use, so the oldest goes first
   json_object_object_del(store->apps, app);
   while (json_object_object_length(store->apps) >= MAX_APPS) {
@@ -118,5 +122,11 @@ int app_layouts_set(struct app_layouts *store, const char *app, int layout) {
   }
   json_object_object_add(store->apps, app,
                          json_object_new_string_len(key, (int)length));
-  return save(store);
+  if (save(store) == 0) {
+    json_object_put(previous);
+    return 0;
+  }
+  json_object_put(store->apps);
+  store->apps = previous;
+  return -1;
 }
