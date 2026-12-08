@@ -1,0 +1,43 @@
+name: Binary guard
+
+# pull_request_target runs on every pull request, including those from
+# first-time contributors whose test runs wait for approval. That is safe here
+# only because the job never checks out or runs code from the pull request: it
+# reads the changed file list from the API. Keep it that way.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  binaries:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # the maintainer rebuilds the bundled helper from source before releases
+    if: github.event.pull_request.user.login != 'ilyaZar'
+    steps:
+      - name: Reject prebuilt binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          # The API omits the patch for binary files and counts no changes in
+          # them. Renames without changes have no patch either, so they are
+          # skipped; the helper path is checked by name either way.
+          files=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '
+            .[] | select(.status != "removed")
+                | select(.status != "renamed" or .changes > 0)
+                | select(.filename == "native/keyboard-layoutd" or (has("patch") | not))
+                | .filename')
+          if [ -z "$files" ]; then
+            echo "No binary files changed."
+            exit 0
+          fi
+          printf '%s\n' "$files" | while IFS= read -r file; do
+            echo "::error file=$file::Binary file changed. Please drop it from the pull request; the maintainer rebuilds the helper from source."
+          done
+          exit 1
