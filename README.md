@@ -53,11 +53,13 @@ While per-window layouts are active, **New windows use** picks the layout for
 a window that has no remembered layout yet. **Current** keeps the layout that
 is in use, which is the default; any configured layout can be chosen instead.
 
-Choose **Per app** to start a new window on the layout you last
-switched to in that app, also in later sessions. Apps without one keep the
-current layout. Moving between windows restores their own layouts without
-changing what the app remembers, and windows that were already open when the
-shell started are not switched. The layouts are saved by name in
+Choose **Per app** to start a new window on the layout you last switched to in
+that app, also in later sessions. Apps without one keep the current layout.
+Plugging in a keyboard, or a device that acts like one, can count as a switch
+to the first layout for the app in front; switch once to put it right. Moving
+between windows restores their own layouts without changing what the app
+remembers, and windows that were already open when the shell started are not
+switched. The layouts are saved by name in
 `~/.local/state/keyboard-layout-pulse/app-layouts.json` (or under
 `$XDG_STATE_HOME`).
 
