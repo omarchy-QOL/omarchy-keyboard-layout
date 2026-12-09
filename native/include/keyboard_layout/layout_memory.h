@@ -28,6 +28,9 @@ int layout_memory_reset(struct layout_memory *memory, uint64_t focused_window,
 int layout_memory_observe(struct layout_memory *memory, int layout);
 int layout_memory_focus(struct layout_memory *memory, uint64_t window,
                         int *target_layout);
+// marks a window opened while the helper runs, before its first focus
+int layout_memory_open(struct layout_memory *memory, uint64_t window);
+int layout_memory_is_new(const struct layout_memory *memory, uint64_t window);
 void layout_memory_close(struct layout_memory *memory, uint64_t window);
 int layout_memory_parse_window(const char *value, uint64_t *window);
 
