@@ -8,11 +8,12 @@ LDLIBS += $(shell pkg-config --libs json-c xkbcommon libutf8proc)
 
 TARGET := keyboard-layoutd
 BUILD_DIR := build
-LIB_SOURCES := src/hypr_ipc.c src/layout_memory.c
+LIB_SOURCES := src/app_layouts.c src/hypr_ipc.c src/layout_memory.c
 KEYMAP_SOURCES := src/keymap.c src/keymap_symbols.c src/keymap_compose.c
 SOURCES := src/main.c $(LIB_SOURCES) $(KEYMAP_SOURCES)
 OBJECTS := $(SOURCES:src/%.c=$(BUILD_DIR)/%.o)
-TESTS := $(BUILD_DIR)/test_hypr_ipc $(BUILD_DIR)/test_layout_memory $(BUILD_DIR)/test_keymap
+TESTS := $(BUILD_DIR)/test_app_layouts $(BUILD_DIR)/test_hypr_ipc \
+	$(BUILD_DIR)/test_layout_memory $(BUILD_DIR)/test_keymap
 
 .PHONY: all check-live clean compile-commands test
 
@@ -24,6 +25,10 @@ $(TARGET): $(OBJECTS)
 $(BUILD_DIR)/%.o: src/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c $< -o $@
+
+$(BUILD_DIR)/test_app_layouts: tests/test_app_layouts.c \
+		$(BUILD_DIR)/app_layouts.o
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
 $(BUILD_DIR)/test_hypr_ipc: tests/test_hypr_ipc.c $(BUILD_DIR)/hypr_ipc.o \
 		$(BUILD_DIR)/layout_memory.o

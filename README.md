@@ -53,6 +53,16 @@ While per-window layouts are active, **New windows use** picks the layout for
 a window that has no remembered layout yet. **Current** keeps the layout that
 is in use, which is the default; any configured layout can be chosen instead.
 
+Choose **Per app** to start a new window on the layout you last switched to in
+that app, also in later sessions. Apps without one keep the current layout.
+Plugging in a keyboard, or a device that acts like one, can count as a switch
+to the first layout for the app in front; switch once to put it right. Moving
+between windows restores their own layouts without changing what the app
+remembers, and windows that were already open when the shell started are not
+switched. The layouts are saved by name in
+`~/.local/state/keyboard-layout-pulse/app-layouts.json` (or under
+`$XDG_STATE_HOME`).
+
 Settings shows Omarchy's layout switching shortcut, `Super + I` by default since
 Omarchy 4.5. Rebind it in `~/.config/hypr/bindings.lua`. Without that binding,
 Settings shows the XKB shortcut from `kb_options` instead.
@@ -88,6 +98,8 @@ omarchy plugin remove io.github.ilyazar.keyboard-layout --yes
 ```
 
 Preferences are stored in Omarchy's `shell.json` and retained for reinstalling.
+The layouts remembered per app stay in `~/.local/state/keyboard-layout-pulse/`;
+delete that folder to forget them.
 
 ## Tests
 
