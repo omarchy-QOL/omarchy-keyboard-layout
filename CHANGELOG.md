@@ -2,12 +2,19 @@
 
 Notable changes to Keyboard Layout Pulse are documented here.
 
-## Unreleased
+## 0.2.10 - 2026-12-23
 
 - Add **Per app** to **New windows use**, so a new window starts on
-  the layout last chosen in that app, also after a restart, contributed by
-  [workerafelixaacc-lang](https://github.com/workerafelixaacc-lang) in
-  [#30](https://github.com/omarchy-QOL/omarchy-keyboard-layout/pull/30).
+  the layout last chosen in that app, also after a restart, requested in
+  [#29](https://github.com/omarchy-QOL/omarchy-keyboard-layout/issues/29) and
+  contributed in
+  [#30](https://github.com/omarchy-QOL/omarchy-keyboard-layout/pull/30) by
+  [workerafelixaacc-lang](https://github.com/workerafelixaacc-lang), with
+  commits as [ai-am-ai](https://github.com/ai-am-ai).
+- Explain **Current** and **Per app** in tooltips, and list the current choice
+  first in **New windows use**.
+- Plugging in a keyboard, or a device that acts like one, can count as a switch
+  to the first layout for the app in front; switch once to put it right.
 
 ## 0.2.9 - 2026-11-21
 
