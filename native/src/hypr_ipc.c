@@ -209,6 +209,38 @@ int hypr_ipc_active_window(const struct hypr_ipc *ipc, uint64_t *window) {
   return result;
 }
 
+static json_object *window_class_field(json_object *root) {
+  json_object *value = NULL;
+  if (json_object_object_get_ex(root, "initialClass", &value) &&
+      json_object_is_type(value, json_type_string) &&
+      json_object_get_string_len(value) > 0)
+    return value;
+  if (json_object_object_get_ex(root, "class", &value) &&
+      json_object_is_type(value, json_type_string))
+    return value;
+  return NULL;
+}
+
+void hypr_ipc_window_class(const struct hypr_ipc *ipc, uint64_t window,
+                           char *name, size_t size) {
+  if (size == 0)
+    return;
+  name[0] = '\0';
+  if (window == 0)
+    return;
+
+  json_object *response = request_json(ipc, "j/activewindow");
+  uint64_t address = 0;
+  json_object *class =
+      active_window(response, &address) == 0 && address == window
+          ? window_class_field(response)
+          : NULL;
+  if (class != NULL && (size_t)json_object_get_string_len(class) < size)
+    memcpy(name, json_object_get_string(class),
+           (size_t)json_object_get_string_len(class) + 1);
+  json_object_put(response);
+}
+
 static int query_layout(const struct hypr_ipc *ipc, const char *device,
                         int *layout) {
   json_object *response = request_json(ipc, "j/devices");

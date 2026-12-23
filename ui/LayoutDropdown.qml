@@ -8,6 +8,8 @@ DropdownBase {
     id: root
 
     property var options: []
+    // optional tooltip per option, by index
+    property var optionTips: []
     property int selectedIndex: -1
     signal indexSelected(int index)
 
@@ -66,6 +68,13 @@ DropdownBase {
             onHovered: function (hovered) {
                 if (hovered)
                     optionList.currentIndex = optionButton.index;
+                optionTip.visible = hovered && optionTip.text !== "";
+            }
+
+            Tip {
+                id: optionTip
+                text: root.optionTips[optionButton.index] || ""
+                fontFamily: root.fontFamily
             }
 
             TextMetrics {
