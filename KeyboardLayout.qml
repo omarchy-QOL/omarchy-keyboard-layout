@@ -8,6 +8,7 @@ import Quickshell.Io
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
+import "lib/service" as Shared
 import "lib/shortcuts" as Shortcuts
 import "lib/PulseColor.js" as PulseColor
 import "ui" as LocalUi
@@ -19,14 +20,8 @@ Panel {
     moduleName: "io.github.ilyazar.keyboard-layout"
 
     readonly property string keyboardConfigPath: Quickshell.env("HOME") + "/.config/hypr/input.lua"
-    Service { id: localTrackerService }
-    readonly property var sharedTrackerService: bar?.shell?.serviceFor(moduleName) ?? null
-    Loader {
-        id: localTrackerLoader
-        active: !root.sharedTrackerService && (!bar?.screen || bar.screen === Quickshell.screens[0])
-        sourceComponent: Service {}
-    }
-    readonly property var trackerService: root.sharedTrackerService ?? localTrackerLoader.item ?? localTrackerService
+    // A replacement bar may not hand out services, serviceFor is null there.
+    readonly property var trackerService: bar ? bar.shell?.serviceFor(moduleName) || Shared.SharedService.instance : null
     readonly property string pulseColor: PulseColor.normalizedPulseColor(setting("pulseColor", PulseColor.tealColor))
     readonly property bool animationEnabled: setting("animation", true) !== false
     readonly property bool showSingleLayout: setting("showSingleLayout", false) === true

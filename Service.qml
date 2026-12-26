@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "lib/service" as Shared
 
 Item {
     id: root
@@ -85,9 +86,12 @@ Item {
     }
 
     Component.onCompleted: {
+        Shared.SharedService.instance = root;
         supportDeadline.start();
         supportProcess.running = true;
     }
+    Component.onDestruction: if (Shared.SharedService.instance === root)
+        Shared.SharedService.instance = null
 
     Process {
         id: supportProcess
