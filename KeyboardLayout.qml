@@ -293,7 +293,9 @@ Panel {
     onAnimationEnabledChanged: if (!animationEnabled)
         resetPulse()
     onPerWindowLayoutsChanged: syncLayoutTracker()
-    onTrackerServiceChanged: syncLayoutTracker()
+    // Later, as a new widget gets its bar before its settings, and "off" from the
+    // defaults would stop a running helper, which then forgets every window.
+    onTrackerServiceChanged: Qt.callLater(root.syncLayoutTracker)
     onNewWindowLayoutIndexChanged: syncLayoutTracker()
     onRememberAppLayoutsChanged: syncLayoutTracker()
     onLayoutKeysChanged: if (rememberAppLayouts)
