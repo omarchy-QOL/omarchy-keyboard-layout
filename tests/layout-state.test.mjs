@@ -455,3 +455,14 @@ test('the widget finds its service on a replacement bar too', () => {
     // no bar yet means no settings yet, so there is nothing to tell the service
     assert.equal(find(null), null);
 });
+
+test('the gear opens the user\'s own editor and names the line', () => {
+    const body = source.match(/    function editKeyboardShortcut\(\) \{([\s\S]*?)\n    \}/)[1];
+    const started = [];
+    vm.runInNewContext(body, {
+        root: {close() {}, keyboardConfigPath: '/home/me/input.lua', keyboardOptionsLine: 7},
+        Quickshell: {execDetached: argv => started.push([...argv])},
+    });
+    assert.deepEqual(started.at(-1), ['omarchy-launch-editor', '/home/me/input.lua']);
+    assert.ok(started[0].at(-1).endsWith('input.lua, line 7'));
+});
