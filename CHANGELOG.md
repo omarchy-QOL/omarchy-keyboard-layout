@@ -2,6 +2,17 @@
 
 Notable changes to Keyboard Layout Pulse are documented here.
 
+## 0.2.11 - 2026-12-26
+
+- Per-window layouts and the keyboard viewer work on a cloned or replaced bar
+  too, reported in
+  [#34](https://github.com/omarchy-QOL/omarchy-keyboard-layout/issues/34) and
+  contributed in
+  [#35](https://github.com/omarchy-QOL/omarchy-keyboard-layout/pull/35) by
+  [jnethub](https://github.com/jnethub), with commits as
+  [jxiphoid](https://github.com/jxiphoid).
+- Keep the remembered window layouts when a display is connected.
+
 ## 0.2.10 - 2026-12-23
 
 - Add **Per app** to **New windows use**, so a new window starts on
