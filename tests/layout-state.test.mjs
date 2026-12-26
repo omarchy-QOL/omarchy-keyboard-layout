@@ -442,3 +442,16 @@ test('the tracker command passes the layout for new windows only when one is set
     assert.deepEqual(run(-1, 'US,DE'), ['setpriv', '--pdeathsig', 'TERM', '/helper', '--app-layouts', 'US,DE']);
     assert.deepEqual(run(-1, 'US,DE', false), ['setpriv', '--pdeathsig', 'TERM', '/helper']);
 });
+
+test('the widget finds its service on a replacement bar too', () => {
+    const binding = source.match(/^    readonly property var trackerService: (.*)$/m)[1];
+    const own = {}, running = {};
+    const find = bar => vm.runInNewContext(binding, {
+        bar, moduleName: 'pulse', Shared: {SharedService: {instance: running}},
+    });
+    assert.equal(find({shell: {serviceFor: () => own}}), own);
+    assert.equal(find({shell: {serviceFor: () => null}}), running);
+    assert.equal(find({shell: null}), running);
+    // no bar yet means no settings yet, so there is nothing to tell the service
+    assert.equal(find(null), null);
+});
