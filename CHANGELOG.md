@@ -2,6 +2,12 @@
 
 Notable changes to Keyboard Layout Pulse are documented here.
 
+## 0.3.0 - 2026-12-26
+
+- The gear beside the shortcut opens the keyboard configuration in the editor
+  you chose in Omarchy. It always used Neovim before. A notification names the
+  line.
+
 ## 0.2.11 - 2026-12-26
 
 - Per-window layouts and the keyboard viewer work on a cloned or replaced bar

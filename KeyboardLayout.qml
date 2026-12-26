@@ -194,7 +194,10 @@ Panel {
 
     function editKeyboardShortcut() {
         root.close();
-        Quickshell.execDetached(["omarchy-launch-terminal", "nvim", "-c", String(root.keyboardOptionsLine) + " | normal! zz", root.keyboardConfigPath]);
+        // Omarchy's launcher opens the user's own editor and takes only a file,
+        // so a notification names the line.
+        Quickshell.execDetached(["omarchy-notification-send", "-u", "low", "Editing keyboard layouts", root.keyboardConfigPath + ", line " + root.keyboardOptionsLine]);
+        Quickshell.execDetached(["omarchy-launch-editor", root.keyboardConfigPath]);
     }
 
     function clearKeyboardState() {

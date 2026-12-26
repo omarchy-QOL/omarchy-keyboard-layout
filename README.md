@@ -68,7 +68,7 @@ Omarchy 4.5. Rebind it in `~/.config/hypr/bindings.lua`. Without that binding,
 Settings shows the XKB shortcut from `kb_options` instead.
 
 To change configured layouts or the XKB shortcut, use the gear beside the
-shortcut to open the relevant line in `~/.config/hypr/input.lua`. The plugin
+shortcut to open `~/.config/hypr/input.lua` in your default editor. The plugin
 reads this configuration without rewriting it.
 
 ## Keyboard viewer
