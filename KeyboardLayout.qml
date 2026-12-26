@@ -19,7 +19,8 @@ Panel {
     moduleName: "io.github.ilyazar.keyboard-layout"
 
     readonly property string keyboardConfigPath: Quickshell.env("HOME") + "/.config/hypr/input.lua"
-    readonly property var trackerService: bar?.shell?.serviceFor(moduleName)
+    Service { id: localTrackerService }
+    readonly property var trackerService: bar?.shell?.serviceFor(moduleName) ?? localTrackerService
     readonly property string pulseColor: PulseColor.normalizedPulseColor(setting("pulseColor", PulseColor.tealColor))
     readonly property bool animationEnabled: setting("animation", true) !== false
     readonly property bool showSingleLayout: setting("showSingleLayout", false) === true
