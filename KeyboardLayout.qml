@@ -20,7 +20,13 @@ Panel {
 
     readonly property string keyboardConfigPath: Quickshell.env("HOME") + "/.config/hypr/input.lua"
     Service { id: localTrackerService }
-    readonly property var trackerService: bar?.shell?.serviceFor(moduleName) ?? localTrackerService
+    readonly property var sharedTrackerService: bar?.shell?.serviceFor(moduleName) ?? null
+    Loader {
+        id: localTrackerLoader
+        active: !root.sharedTrackerService && (!bar?.screen || bar.screen === Quickshell.screens[0])
+        sourceComponent: Service {}
+    }
+    readonly property var trackerService: root.sharedTrackerService ?? localTrackerLoader.item ?? localTrackerService
     readonly property string pulseColor: PulseColor.normalizedPulseColor(setting("pulseColor", PulseColor.tealColor))
     readonly property bool animationEnabled: setting("animation", true) !== false
     readonly property bool showSingleLayout: setting("showSingleLayout", false) === true
