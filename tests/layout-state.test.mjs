@@ -466,3 +466,21 @@ test('the gear opens the user\'s own editor and names the line', () => {
     assert.deepEqual(started.at(-1), ['omarchy-launch-editor', '/home/me/input.lua']);
     assert.ok(started[0].at(-1).endsWith('input.lua, line 7'));
 });
+
+test('the keyboard keyd stands in for counts as a typing keyboard', () => {
+    const names = KeyboardDevices.typingDevices(
+        ['keyd-virtual-keyboard', 'hl-virtual-keyboard-fcitx5'].map(name => ({ name }))).map(device => device.name);
+    assert.equal(names.join(), 'keyd-virtual-keyboard');
+});
+
+test('a keyboard whose name starts with a dash is not read as an option', () => {
+    let command = '';
+    const context = vm.createContext({
+        root: { bar: { run: text => { command = text; } }, keyboardNames: ['-usb-keyboard'] },
+        Util: { shellQuote: text => `'${text}'` },
+        refreshTimer: { restart() {} },
+    });
+    vm.runInContext(source.match(/    function switchLayouts\(target\) \{[\s\S]*?\n    \}/)[0], context);
+    context.switchLayouts('next');
+    assert.match(command, /switchxkblayout -- '-usb-keyboard' 'next'/);
+});
